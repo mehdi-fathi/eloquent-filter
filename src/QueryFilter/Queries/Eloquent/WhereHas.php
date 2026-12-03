@@ -2,6 +2,7 @@
 
 namespace eloquentFilter\QueryFilter\Queries\Eloquent;
 
+use eloquentFilter\QueryFilter\Exceptions\EloquentFilterException;
 use eloquentFilter\QueryFilter\Queries\BaseClause;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -14,6 +15,8 @@ class WhereHas extends BaseClause
      * @param $query
      *
      * @return Builder
+     *
+     * @throws EloquentFilterException
      */
     public function apply($query)
     {
@@ -21,6 +24,8 @@ class WhereHas extends BaseClause
         $field_row = end($field_row);
 
         $conditions = str_replace('.'.$field_row, '', $this->filter);
+
+        RelationGuard::assertRelationPath($query->getModel(), $conditions);
 
         $value = $this->values;
 

@@ -70,6 +70,14 @@ class DetectorConditionCondition implements DetectorConditionContract
      */
     public function detect(string $field, $params, $getWhiteListFilter = null, bool $hasOverrideMethod = false, $className = null): ?string
     {
+        // doesnt_have is reserved, so other detectors must not turn it into a
+        // column filter that bypasses the whitelist.
+        if ($field === WhereDoesntHaveCondition::PARAM_NAME && !$hasOverrideMethod) {
+            $this->handelListFields($field, $getWhiteListFilter, $hasOverrideMethod, $className);
+
+            return WhereDoesntHaveCondition::detect($field, $params);
+        }
+
         $out = $this->getDetector()->map(function ($item) use ($field, $params, $getWhiteListFilter, $hasOverrideMethod, $className) {
             if ($this->handelListFields($field, $getWhiteListFilter, $hasOverrideMethod, $className)) {
                 if ($hasOverrideMethod) {
