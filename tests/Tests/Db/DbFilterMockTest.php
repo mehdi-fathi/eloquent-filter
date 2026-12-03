@@ -670,6 +670,40 @@ class DbFilterMockTest extends \TestCase
         $this->assertEquals(['%u[s5$]3r_n4m3%'], $bindings);
     }
 
+    public function testWhereDoesntHaveRejectsInjectedSql(): void
+    {
+        $this->request->shouldReceive('query')->andReturn([
+            'doesnt_have' => 'categories" OR 1=1 --',
+            'baz' => 'joo',
+        ]);
+
+        $this->expectException(EloquentFilterException::class);
+
+        DB::table('tags')->filter();
+    }
+
+    public function testWhereDoesntHaveRejectsNonStringValues(): void
+    {
+        $this->request->shouldReceive('query')->andReturn([
+            'doesnt_have' => ['truncate'],
+        ]);
+
+        $this->expectException(EloquentFilterException::class);
+
+        DB::table('tags')->filter();
+    }
+
+    public function testWhereHasRejectsInjectedSql(): void
+    {
+        $this->request->shouldReceive('query')->andReturn([
+            'category".name' => 'Technology',
+        ]);
+
+        $this->expectException(EloquentFilterException::class);
+
+        DB::table('posts')->filter();
+    }
+
     public function tearDown(): void
     {
         m::close();

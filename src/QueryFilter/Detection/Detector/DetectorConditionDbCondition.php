@@ -2,6 +2,7 @@
 
 namespace eloquentFilter\QueryFilter\Detection\Detector;
 
+use eloquentFilter\QueryFilter\Detection\ConditionsDetect\TypeQueryConditions\WhereDoesntHaveCondition;
 use eloquentFilter\QueryFilter\Detection\Contract\DefaultConditionsContract;
 use eloquentFilter\QueryFilter\Detection\Contract\DetectorConditionContract;
 
@@ -63,6 +64,10 @@ class DetectorConditionDbCondition implements DetectorConditionContract
      */
     public function detect(string $field, $params, $getWhiteListFilter = null, bool $hasOverrideMethod = false, $className = null): ?string
     {
+        if ($field === WhereDoesntHaveCondition::PARAM_NAME) {
+            return WhereDoesntHaveCondition::detect($field, $params);
+        }
+
         $out = $this->getDetector()->map(function ($item) use ($field, $params) {
             /** @see DefaultConditionsContract::detect() */
             $query = $item::detect($field, $params);
