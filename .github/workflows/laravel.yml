@@ -63,10 +63,14 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # Laravel 9, 10, and 11 have no release Composer will install: every
-          # version is flagged by security advisories. Ignore advisories for
-          # laravel/framework on those lines so compatibility can still be tested.
-          if [ "${{ matrix.laravel }}" = "9.*" ] || [ "${{ matrix.laravel }}" = "10.*" ] || [ "${{ matrix.laravel }}" = "11.*" ]; then
+          # Laravel 9 and 10 cannot install patched Carbon 3.x or
+          # serializable-closure 2.x. Composer blocks those EOL dependency
+          # lines because of security advisories, so ignore them in CI.
+          # Laravel 9, 10, and 11 also have no laravel/framework release
+          # Composer will install without ignoring that package.
+          if [ "${{ matrix.laravel }}" = "9.*" ] || [ "${{ matrix.laravel }}" = "10.*" ]; then
+            composer config --json policy.advisories.ignore '["laravel/framework","nesbot/carbon","laravel/serializable-closure"]'
+          elif [ "${{ matrix.laravel }}" = "11.*" ]; then
             composer config --json policy.advisories.ignore '["laravel/framework"]'
           fi
 
